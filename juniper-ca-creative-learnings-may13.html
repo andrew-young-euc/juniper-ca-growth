@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Pillar Test — Learnings &amp; Bets — Juniper CA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --evergreen:   #133F26;
+    --magenta:     #690F50;
+    --cream:       #FDFCF4;
+    --neon-green:  #A3FF5B;
+    --sage:        #E8EBDF;
+    --eucalyptus:  #D0D8BC;
+    --lilac:       #E4DCEB;
+    --white:       #FFFFFF;
+    --text-muted:  rgba(19,63,38,0.58);
+    --border-soft: rgba(19,63,38,0.11);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--evergreen);
+    background: var(--cream);
+    margin: 0; padding: 0;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .site-header { background: var(--evergreen); padding: 16px 24px; }
+  .site-header .inner { max-width: 1020px; margin: 0 auto; display: flex; align-items: center; }
+  .site-header svg { display: block; height: 24px; width: auto; }
+
+  .page { max-width: 1020px; margin: 0 auto; padding: 44px 24px 80px; }
+
+  h1 { font-size: 32px; font-weight: 900; margin: 0 0 6px; line-height: 1.15; }
+  h2 { font-size: 20px; font-weight: 900; margin: 52px 0 16px; padding-bottom: 8px; border-bottom: 1.5px solid var(--evergreen); }
+  h3 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  p  { margin: 0 0 10px; }
+  ul { padding-left: 20px; margin: 8px 0 0; }
+  li { margin-bottom: 6px; font-size: 14px; }
+  strong { font-weight: 700; }
+
+  .meta { color: var(--text-muted); font-size: 12.5px; margin: 0 0 28px; line-height: 1.8; font-weight: 300; }
+
+  .summary-box {
+    background: var(--white);
+    border-left: 4px solid var(--evergreen);
+    padding: 20px 24px;
+    margin: 20px 0 40px;
+    border-radius: 8px;
+  }
+  .summary-box p { margin: 0 0 8px; font-size: 15px; }
+  .summary-box p:last-child { margin: 0; }
+
+  /* Findings */
+  .findings-grid { display: grid; gap: 16px; margin-top: 4px; }
+  @media (min-width: 700px) {
+    .findings-grid { grid-template-columns: 1fr 1fr; }
+    .findings-grid .full { grid-column: 1 / -1; }
+  }
+
+  .finding {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 20px 22px;
+    border-left: 4px solid var(--evergreen);
+  }
+  .finding.red   { border-left-color: var(--magenta); }
+  .finding.green { border-left-color: #5ab85a; background: #f6fcf2; }
+
+  .finding-label {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 6px;
+  }
+  .finding p { font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+  .finding ul { font-size: 14px; line-height: 1.6; margin: 8px 0 0; padding-left: 18px; }
+  .finding li { margin-bottom: 5px; }
+  .bet ul { font-size: 14px; line-height: 1.6; margin: 8px 0 0; padding-left: 18px; }
+  .bet li { margin-bottom: 5px; }
+
+  .hi { background: var(--neon-green); padding: 1px 5px; border-radius: 2px; font-weight: 700; }
+
+  /* Pills */
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 600; line-height: 1.6; border: 1px solid transparent; white-space: nowrap; }
+  .pill-win  { background: var(--sage);       color: var(--evergreen); border-color: var(--evergreen); }
+  .pill-kill { background: var(--magenta);    color: var(--cream); }
+  .pill-watch{ background: var(--lilac);      color: var(--evergreen); }
+  .pill-new  { background: var(--neon-green); color: var(--evergreen); }
+  .pill-hold { background: var(--eucalyptus); color: var(--evergreen); }
+
+  /* Bets */
+  .bets-grid { display: grid; gap: 14px; }
+  @media (min-width: 700px) { .bets-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .bet { background: var(--sage); border-radius: 8px; padding: 18px 22px; }
+  .bet-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 6px; }
+  .bet h3 { font-size: 15px; margin-bottom: 10px; }
+  .bet p { font-size: 14px; line-height: 1.6; margin: 0 0 8px; }
+  .bet p:last-child { margin: 0; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border-soft); margin: 16px 0 8px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; background: var(--white); }
+  th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+  th { background: var(--sage); font-weight: 700; font-size: 11.5px; border-bottom: 1.5px solid var(--evergreen); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .win  { color: #2a7a2a; font-weight: 700; }
+  .loss { color: var(--magenta); font-weight: 700; }
+  .muted { color: var(--text-muted); }
+  .up   { color: var(--magenta); font-weight: 600; }
+  .flat { color: var(--text-muted); }
+  .down { color: #2a7a2a; font-weight: 600; }
+
+  .ad-sub { font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+  .caveat { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.6; }
+  .footnote { color: var(--text-muted); font-size: 12px; margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--border-soft); line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <svg viewBox="0 0 823.65 258.68" xmlns="http://www.w3.org/2000/svg" aria-label="Juniper">
+      <path fill="#FDFCF4" d="M71.51,54.37v83.1a76.47,76.47,0,0,0,.66,10.88q.66,4.52,2,11.1A52.2,52.2,0,0,1,75.69,170q0,6.81-2.86,10.44t-8.35,3.63A13.17,13.17,0,0,1,59,183a43.26,43.26,0,0,1-5.5-3.08q-3.73-2-6-3a13,13,0,0,0-5.17-1,10.88,10.88,0,0,0-7.69,2.64,8.84,8.84,0,0,0-2.86,6.82q0,6.15,6.59,9.89T55.46,199q18.25,0,27.81-11.43t9.57-33.2V55l13.83-18H56.56Z"/>
+      <path fill="#FDFCF4" d="M227.38,79.87H190l17.15,19.57V152.2q-3.75,15.39-12.75,24a29.9,29.9,0,0,1-21.33,8.58q-11.21,0-17.26-7.15t-6-20.77V79.87h-36.5l15.61,17.81v60.68q0,18.9,10,29.78T166.49,199q29.67,0,42.87-30.56v27.92H245l-17.59-19.57Z"/>
+      <path fill="#FDFCF4" d="M369.85,123q0-22.86-9.46-35T333.13,75.91a44,44,0,0,0-26.82,8.58q-11.65,8.57-18.69,24.4v-29H250l18.69,20.88v75.19l-9.46,20.45h44.85L289.6,179.68V123.84q4.39-15.39,14.07-24.29t22-8.91q23.08,0,23.08,33v53l-9.23,19.79h44.41l-14.07-16.27Z"/>
+      <path fill="#FDFCF4" d="M554.63,83.28q-10.87-7.59-25.39-7.59A44.33,44.33,0,0,0,504,83.06a46,46,0,0,0-16.71,20.55V79.87h-37.6l18.69,20.88V219.91l-9.45,20.45h44.85l-14.51-16.71V175.06a45.12,45.12,0,0,0,16.48,17.7A44,44,0,0,0,529,199a43.36,43.36,0,0,0,25.5-7.7q11-7.7,16.93-21.65T577.39,137q0-18.47-5.94-32.32T554.63,83.28Zm-8.24,87.94q-9.24,12.65-24.85,12.64a33.13,33.13,0,0,1-19.67-6.16,34.77,34.77,0,0,1-12.64-16.93V114a35.44,35.44,0,0,1,12.64-17,33.11,33.11,0,0,1,19.89-6.27q15.62,0,24.74,12.53t9.12,34.08Q555.62,158.58,546.39,171.22Z"/>
+      <path fill="#FDFCF4" d="M681.92,181.55a46.23,46.23,0,0,1-20.78,4.51q-20.88,0-32.53-12.43t-12.76-35.94h84.43q.44-30.12-12.2-46.06T651.47,75.69q-17.15,0-30.23,8a54.38,54.38,0,0,0-20.34,22.42q-7.24,14.4-7.25,33.09,0,18,6.92,31.55a49.57,49.57,0,0,0,19.79,20.88Q633.23,199,650.59,199q17.8,0,31.22-7.81T703.57,168l-2-1.54Q691,177,681.92,181.55ZM626,97.13Q635.19,86,650.59,86q15,0,22.65,10.78t7.69,31.66h-65.3Q616.74,108.23,626,97.13Z"/>
+      <path fill="#FDFCF4" d="M794.17,82.4q-3.85-3-10.45-3-13.63,0-24,10.88t-14.29,29.57v-40H707.88l18.68,20.88v75.19l-9.45,20.45H762l-14.51-16.71V133.07Q754.26,105.82,769,101a18.69,18.69,0,0,1,3.3-.43,19.87,19.87,0,0,1,3.08.21c.88.15,1.61.3,2.2.44a30.65,30.65,0,0,0,6.37.88q6.6,0,10.34-3.07a11,11,0,0,0-.11-16.6Z"/>
+      <path fill="#FDFCF4" d="M415.71,52.7c2.9-.39,5.8-.87,8.71-1.26,7.32-1,16.56-2,20.49-9.28,3.26-6,7.06-21.69,5.72-21.91a54,54,0,0,0-38.07,7.87c-38.14,24.69-30.91,62.52-4.94,72.29l.26.34v75.19l-9.45,20.45h44.85l-14.51-16.71V79.87H404.22c-7.37,0-12.73-4.18-12.44-11C392.23,58.32,406.24,54,415.71,52.7Z"/>
+    </svg>
+  </div>
+</header>
+
+<div class="page">
+
+<h1>CA Pillar Test — learnings &amp; bets</h1>
+<div class="meta">
+  Juniper CA &nbsp;·&nbsp; CA-JPR-WT Pillar-Test &nbsp;·&nbsp; May 1–13, 2026 (13 days) &nbsp;·&nbsp; Figures in AUD<br>
+  Targets: cost per quiz start &lt;$40 &nbsp;·&nbsp; cost per paid consult &lt;$400 &nbsp;·&nbsp; LP cutover May 6 splits W1 — W2 is the cleaner read
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-box">
+  <p><strong>$23.6k spent. 336 quiz starts. 20 paid consults.</strong> Blended cost per quiz start: $70 (target $40). Blended cost per paid consult: $1,182 (target $400).</p>
+  <p><strong>C7 (In-Journey Moments) is the only concept working end-to-end</strong> — $38 cost per quiz start, 6 paid consults, stable week-on-week. Everything else is either above target, not converting to consults, or both. Three clear actions: scale C7, fix C4's hook, kill C3.</p>
+</div>
+
+
+<!-- ============================================================
+     LEARNINGS
+     ============================================================ -->
+<h2>What we learned</h2>
+
+<div class="findings-grid">
+
+  <div class="finding full">
+    <div class="finding-label">Finding 1 &nbsp;·&nbsp; Format</div>
+    <h3>9x16 UGC woman-to-camera is the only format that works</h3>
+    <ul>
+      <li><strong><span class="hi">$27 cost per quiz start.</span> JUN115 Car Story B is the only individual ad near target</strong> — 61 starts across W1+W2. Car Story A runs at $50. Both 9x16, both in C7 (In-Journey).</li>
+      <li><strong>JUN120 high-production stats videos failed across every variant.</strong> Polish doesn't earn trust here. Format was the problem, not the hook.</li>
+    </ul>
+    <p style="margin-top:10px;">Every future brief defaults to 9x16 UGC unless there's a specific reason not to.</p>
+  </div>
+
+  <div class="finding">
+    <div class="finding-label">Finding 2 &nbsp;·&nbsp; C4 Pen Isn't the Plan</div>
+    <h3>Good downstream conversion. The hook is what's failing.</h3>
+    <ul>
+      <li><strong>17.1% quiz-to-consult — second best in the campaign.</strong> JUN145B showed $363 cost per consult in W2 on a small sample. When people start the quiz, they convert.</li>
+      <li><strong>CTR stuck at 0.59%. The opening 3 seconds aren't stopping the scroll.</strong> The angle is sound.</li>
+      <li><strong>New 9x16 UGC hooks on the same angle.</strong> Don't change the concept, change the entry point.</li>
+    </ul>
+  </div>
+
+  <div class="finding red">
+    <div class="finding-label">Finding 3 &nbsp;·&nbsp; C3 + C1</div>
+    <h3>C3 is getting worse each week. C1 has zero paid consults.</h3>
+    <p>C3 (Ozempic Won't Tell You)</p>
+    <ul>
+      <li><strong>$133 → $205 cost per start. Getting worse each week.</strong></li>
+      <li><strong>33% hold rate but people aren't clicking.</strong> The angle educates without activating.</li>
+      <li><strong>$3.7k spent, 2 consults. Killing it.</strong></li>
+    </ul>
+    <p style="margin-top:10px;">C1 (Regain Fear)</p>
+    <ul>
+      <li><strong>CPQS improving ($128 → $70) but zero paid consults in 13 days.</strong></li>
+      <li><strong>Likely a funnel issue, not a creative one.</strong> The LP and quiz may not be built for someone who's already lost and regained weight.</li>
+      <li><strong>Audit the funnel before briefing new creative.</strong></li>
+    </ul>
+  </div>
+
+  <div class="finding green full">
+    <div class="finding-label">Finding 4 &nbsp;·&nbsp; New signal worth watching</div>
+    <h3>JUN148 (First Week) has the highest hold rate in the campaign at 55%</h3>
+    <ul>
+      <li><strong>55% hold rate on 9,000+ impressions — nothing else in the campaign is close.</strong></li>
+      <li><strong>$348 spend, 7 quiz starts, 0 consults.</strong> Too early to read on conversions.</li>
+      <li><strong>Needs more spend this week</strong> to find out if the engagement converts.</li>
+    </ul>
+  </div>
+
+</div>
+
+
+<!-- ============================================================
+     BETS
+     ============================================================ -->
+<h2>What we're doing about it</h2>
+
+<div class="bets-grid">
+
+  <div class="bet">
+    <div class="bet-label">Bet 1 &nbsp;·&nbsp; Now</div>
+    <h3>Scale C7 (In-Journey). Push spend behind JUN148.</h3>
+    <ul>
+      <li><strong>C7 is the only concept at target.</strong> Car Story format is proven. More 9x16 UGC variations needed — different women, different stories (first month, visible change, partner noticed).</li>
+      <li><strong>JUN148 has 55% hold — the best signal in the campaign.</strong> Needs 20+ quiz starts to read consult conversion. Push spend this week.</li>
+    </ul>
+  </div>
+
+  <div class="bet">
+    <div class="bet-label">Bet 2 &nbsp;·&nbsp; This week</div>
+    <h3>New hooks for C4 (Pen Isn't the Plan). Keep the angle.</h3>
+    <ul>
+      <li><strong>17.1% quiz-to-consult proves the angle works downstream.</strong> The opening 3 seconds aren't stopping the scroll.</li>
+      <li><strong>Target: CTR above 1%, CPQS below $70</strong> on a new 9x16 UGC variant within 2 weeks.</li>
+    </ul>
+  </div>
+
+  <div class="bet">
+    <div class="bet-label">Bet 3 &nbsp;·&nbsp; Now</div>
+    <h3>Kill C3. Audit C1's funnel before any new creative.</h3>
+    <ul>
+      <li><strong>C3 (Ozempic Won't Tell You) budget moves to C7 and C4 now.</strong> Getting worse each week.</li>
+      <li><strong>C1 (Regain Fear): audit the LP and quiz before briefing new ads.</strong> CPQS is improving but zero consults points to a funnel issue.</li>
+    </ul>
+  </div>
+
+</div>
+
+
+<!-- ============================================================
+     SCORECARD
+     ============================================================ -->
+<h2>Concept scorecard — W1 + W2 combined</h2>
+<p style="font-size:13.5px;color:var(--text-muted);margin-bottom:4px;">W1 = May 1–10. W2 = May 11–13 (3 days). Trend compares W1 vs W2 cost per quiz start — directional given W2 is only 3 days.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th class="num">Spend</th>
+      <th class="num">Quiz starts</th>
+      <th class="num">Cost / start</th>
+      <th class="num">Paid consults</th>
+      <th class="num">Cost / consult</th>
+      <th class="num">Quiz to consult</th>
+      <th class="num">W1 cost/start</th>
+      <th class="num">W2 cost/start</th>
+      <th class="num">Trend</th>
+      <th>Call</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>C7 In-Journey Moments</strong></td>
+      <td class="num">$3,721</td>
+      <td class="num">97</td>
+      <td class="num win">$38</td>
+      <td class="num win">6</td>
+      <td class="num">$620</td>
+      <td class="num">6.2%</td>
+      <td class="num">$38</td>
+      <td class="num">$39</td>
+      <td class="num flat">→</td>
+      <td><span class="pill pill-win">Scale</span></td>
+    </tr>
+    <tr>
+      <td><strong>C4 Pen Isn't the Plan</strong></td>
+      <td class="num">$3,776</td>
+      <td class="num">35</td>
+      <td class="num loss">$108</td>
+      <td class="num">6</td>
+      <td class="num">$629</td>
+      <td class="num win">17.1%</td>
+      <td class="num">$104</td>
+      <td class="num">$122</td>
+      <td class="num up">↑</td>
+      <td><span class="pill pill-watch">Fix hook</span></td>
+    </tr>
+    <tr>
+      <td><strong>C6 Medication + Plan</strong></td>
+      <td class="num">$1,839</td>
+      <td class="num">27</td>
+      <td class="num">$68</td>
+      <td class="num">3</td>
+      <td class="num">$613</td>
+      <td class="num">11.1%</td>
+      <td class="num">$60</td>
+      <td class="num">$82</td>
+      <td class="num up">↑</td>
+      <td><span class="pill pill-hold">Monitor</span></td>
+    </tr>
+    <tr>
+      <td><strong>C2 System Failed You</strong></td>
+      <td class="num">$4,015</td>
+      <td class="num">81</td>
+      <td class="num">$50</td>
+      <td class="num">2</td>
+      <td class="num loss">$2,008</td>
+      <td class="num loss">2.5%</td>
+      <td class="num">$44</td>
+      <td class="num">$72</td>
+      <td class="num up">↑</td>
+      <td><span class="pill pill-watch">Deprioritise</span></td>
+    </tr>
+    <tr>
+      <td><strong>C5 Treatment Plan to End</strong></td>
+      <td class="num">$2,741</td>
+      <td class="num">38</td>
+      <td class="num">$72</td>
+      <td class="num">1</td>
+      <td class="num loss">$2,741</td>
+      <td class="num loss">2.6%</td>
+      <td class="num">$74</td>
+      <td class="num">$69</td>
+      <td class="num flat">→</td>
+      <td><span class="pill pill-hold">Hold</span></td>
+    </tr>
+    <tr>
+      <td><strong>C1 Regain Fear</strong></td>
+      <td class="num">$3,279</td>
+      <td class="num">31</td>
+      <td class="num">$106</td>
+      <td class="num loss">0</td>
+      <td class="num muted">—</td>
+      <td class="num loss">0%</td>
+      <td class="num">$128</td>
+      <td class="num">$70</td>
+      <td class="num down">↓</td>
+      <td><span class="pill pill-watch">Audit LP first</span></td>
+    </tr>
+    <tr>
+      <td><strong>C3 Ozempic Won't Tell You</strong></td>
+      <td class="num">$3,757</td>
+      <td class="num">26</td>
+      <td class="num loss">$145</td>
+      <td class="num">2</td>
+      <td class="num loss">$1,878</td>
+      <td class="num">7.7%</td>
+      <td class="num">$133</td>
+      <td class="num loss">$205</td>
+      <td class="num up">↑↑</td>
+      <td><span class="pill pill-kill">Kill</span></td>
+    </tr>
+    <tr>
+      <td><strong>C8 Feel Better, Not Just Lighter</strong></td>
+      <td class="num">$521</td>
+      <td class="num">1</td>
+      <td class="num muted">—</td>
+      <td class="num">0</td>
+      <td class="num muted">—</td>
+      <td class="num muted">—</td>
+      <td class="num muted">—</td>
+      <td class="num muted">$521</td>
+      <td class="num muted">—</td>
+      <td><span class="pill pill-new">Too early</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="caveat">C2 includes the Week 2 sub-set ($290, 1 quiz start). New C7 creative "In-Journey Week 2" ($365, 7 starts, 0 consults) is not in the C7 row — that's JUN148, shown separately below.</p>
+
+
+<!-- ============================================================
+     TOP ADS
+     ============================================================ -->
+<h2>Top ads — combined W1 + W2</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Ad</th>
+      <th>Concept</th>
+      <th class="num">Spend</th>
+      <th class="num">Quiz starts</th>
+      <th class="num">Cost / start</th>
+      <th class="num">Paid consults</th>
+      <th class="num">Cost / consult</th>
+      <th class="num">Hook rate</th>
+      <th class="num">Hold rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>JUN115 Car Story B</strong><span class="ad-sub">Woman in car, UGC, 60–90s, 9x16</span></td>
+      <td>C7 In-Journey</td>
+      <td class="num">$1,639</td>
+      <td class="num win">61</td>
+      <td class="num win">$27</td>
+      <td class="num">3</td>
+      <td class="num">$546</td>
+      <td class="num">39%</td>
+      <td class="num">18%</td>
+    </tr>
+    <tr>
+      <td><strong>JUN115 Car Story A</strong><span class="ad-sub">Woman in car, testimonial, UGC, 45–60s, 9x16</span></td>
+      <td>C7 In-Journey</td>
+      <td class="num">$1,644</td>
+      <td class="num">33</td>
+      <td class="num">$50</td>
+      <td class="num">2</td>
+      <td class="num">$822</td>
+      <td class="num">50%</td>
+      <td class="num">11%</td>
+    </tr>
+    <tr>
+      <td><strong>JUN145B Plan Focused B</strong><span class="ad-sub">Social proof, UGC, 45–60s, 4x5</span></td>
+      <td>C4 Pen Isn't the Plan</td>
+      <td class="num">$1,090</td>
+      <td class="num">7</td>
+      <td class="num">$156</td>
+      <td class="num win">3</td>
+      <td class="num win">$363</td>
+      <td class="num">14%</td>
+      <td class="num">25%</td>
+    </tr>
+    <tr>
+      <td><strong>JPR031 Med/Price A</strong><span class="ad-sub">Ozempic pen + plan comparison, 4x5</span></td>
+      <td>C6 Medication + Plan</td>
+      <td class="num">$1,346</td>
+      <td class="num">20</td>
+      <td class="num">$67</td>
+      <td class="num">2</td>
+      <td class="num">$673</td>
+      <td class="num muted">—</td>
+      <td class="num muted">—</td>
+    </tr>
+    <tr>
+      <td><strong>JUN116 Momof2 Podcast B</strong><span class="ad-sub">Podcast-style, two women, 120s, 4x5</span></td>
+      <td>C2 System Failed You</td>
+      <td class="num">$1,832</td>
+      <td class="num">35</td>
+      <td class="num">$52</td>
+      <td class="num">2</td>
+      <td class="num">$916</td>
+      <td class="num">34%</td>
+      <td class="num">23%</td>
+    </tr>
+    <tr style="background:#f6fcf2;">
+      <td>
+        <strong>JUN148 First Week B</strong>
+        <span class="pill pill-new" style="font-size:10px;vertical-align:middle;margin-left:4px;">Watch</span>
+        <span class="ad-sub">In-journey, first week story, UGC, 9x16 — W2 only, too early for consult read</span>
+      </td>
+      <td>C7 In-Journey (new)</td>
+      <td class="num">$348</td>
+      <td class="num">7</td>
+      <td class="num">$50</td>
+      <td class="num muted">0</td>
+      <td class="num muted">—</td>
+      <td class="num">33%</td>
+      <td class="num win">55%</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="caveat">JUN145B consult figure is based on 3 paid consults — treat as directional. JUN148 has no consult read yet. Hook rate = 2-second video views / impressions. Hold rate = ThruPlay / impressions.</p>
+
+
+<!-- ============================================================
+     GAPS
+     ============================================================ -->
+<h2>What this doesn't answer yet</h2>
+<ul>
+  <li><strong>C8 (Feel Better, Not Just Lighter) has 1 quiz start on $521 spend.</strong> Launched W2. Not enough data to read.</li>
+  <li><strong>LP performance by concept needs GA4 data</strong> — the May 6 cutover splits W1 and this export doesn't have it. C5 improved after the switch; C4 got worse.</li>
+  <li><strong>20 paid consults total is a thin sample.</strong> Every cost-per-consult figure in this doc is directional. C7 is the only concept with enough volume to trust.</li>
+  <li><strong>C2 new creative (JUN149) has 1 quiz start on $290 across 3 variants.</strong> Too early — don't read this as C2 (System Failed You) failing. JUN116 Momof2 Podcast is still generating starts.</li>
+</ul>
+
+<div class="footnote">
+  Prepared by Andrew Young, Juniper CA &nbsp;·&nbsp; May 13, 2026 &nbsp;·&nbsp; Data: Meta Ads Manager export (ad set + ad level), May 1–13 &nbsp;·&nbsp; AUD
+</div>
+
+</div>
+</body>
+</html>
